@@ -1,0 +1,25 @@
+name: Catalog smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/catalog-check.yml'
+      - 'app/src/main/java/com/mnm/assistant/CardCatalog.java'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Russian catalog and sample artwork
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen('https://api.hearthstonejson.com/v1/latest/ruRU/cards.json', timeout=60) as r:
+              cards=json.load(r)
+          pool=[c for c in cards if c.get('type')=='MINION' and c.get('techLevel',0)>0 and c.get('isBattlegroundsPoolMinion') and not c.get('isBattlegroundsDuosExclusive') and not c.get('battlegroundsNormalDbfId')]
+          print('Filtered candidates:',len(pool))
+          assert pool, 'Catalog filter returned no candidates'
+          for c in pool[:3]:
+              print(c['id'],c['name'],c['techLevel'])
+              with urllib.request.urlopen('https://art.hearthstonejson.com/v1/256x/'+c['id']+'.jpg',timeout=30) as r:
+                  assert r.read(2)==bytes([255,216]), 'Expected JPEG artwork'
+          PY
