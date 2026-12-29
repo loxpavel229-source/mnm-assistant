@@ -18,6 +18,7 @@ public final class CardCatalog {
  }
  }
  public Card get(String id){return byId.get(id);}
+ public List<String> ids(){List<String> ids=new ArrayList<>(byId.keySet());Collections.sort(ids);return ids;}
  public int size(){return byId.size();}
  public List<Card> find(String name){List<Card> result=byName.get(normalize(name));return result==null?Collections.emptyList():Collections.unmodifiableList(result);}
  private static String normalize(String s){return s==null?"":s.toLowerCase(Locale.ROOT).replace('ё','е').replaceAll("\\s+"," ").trim();}
