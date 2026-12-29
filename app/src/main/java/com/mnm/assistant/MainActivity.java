@@ -2,27 +2,54 @@ package com.mnm.assistant;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
-import android.graphics.Color;
+import android.graphics.*;
+import android.view.View;
 import android.widget.*;
 public class MainActivity extends Activity {
- private ImageView preview;
+ private Bitmap screenshot;
+ private ZoneView preview;
  private TextView status;
+ private Spinner phase;
  @Override public void onCreate(Bundle state) {
  super.onCreate(state);
- ScrollView scroll = new ScrollView(this);
- LinearLayout root = new LinearLayout(this);
- root.setOrientation(1); root.setPadding(32,64,32,32); root.setBackgroundColor(Color.rgb(20,23,30));
- TextView title = new TextView(this); title.setText("MNM Assistant"); title.setTextSize(30); title.setTextColor(Color.WHITE); root.addView(title);
- status = new TextView(this); status.setText("Battlegrounds • Прототип\nВыберите скриншот игрового поля. Распознавание пока не подключено."); status.setTextSize(18); status.setTextColor(Color.LTGRAY); root.addView(status);
- Button pick = new Button(this); pick.setText("Загрузить скриншот"); root.addView(pick);
- preview = new ImageView(this); preview.setAdjustViewBounds(true); preview.setContentDescription("Игровой скриншот"); root.addView(preview,new LinearLayout.LayoutParams(-1,-2));
- pick.setOnClickListener(v -> { Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.setType("image/*"); i.addCategory(Intent.CATEGORY_OPENABLE); startActivityForResult(i,42); });
- scroll.addView(root); setContentView(scroll);
+ ScrollView scroll=new ScrollView(this);
+ LinearLayout root=new LinearLayout(this);
+ root.setOrientation(1); root.setPadding(24,64,24,32); root.setBackgroundColor(Color.rgb(20,23,30));
+ TextView title=new TextView(this); title.setText("MNM Assistant"); title.setTextSize(30); title.setTextColor(Color.WHITE); root.addView(title);
+ status=new TextView(this); status.setText("Загрузите скриншот и выберите фазу для проверки зон."); status.setTextColor(Color.LTGRAY); root.addView(status);
+ Button pick=new Button(this); pick.setText("Загрузить скриншот"); root.addView(pick);
+ phase=new Spinner(this); phase.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Выбор героя","Таверна","Бой"})); root.addView(phase);
+ preview=new ZoneView(); root.addView(preview,new LinearLayout.LayoutParams(-1,360));
+ phase.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+ public void onItemSelected(AdapterView<?> p,View v,int pos,long id){preview.invalidate();}
+ public void onNothingSelected(AdapterView<?> p){}
+ });
+ pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,42);});
+ scroll.addView(root);setContentView(scroll);
  }
- @Override protected void onActivityResult(int request,int result,Intent data) {
+ @Override protected void onActivityResult(int request,int result,Intent data){
  super.onActivityResult(request,result,data);
- if(request==42 && result==RESULT_OK && data!=null && data.getData()!=null) {
- preview.setImageURI(data.getData()); status.setText("Скриншот загружен. Анализ карт пока недоступен.");
+ if(request!=42||result!=RESULT_OK||data==null||data.getData()==null)return;
+ try {
+ screenshot=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(decoder,info,source)->{int w=info.getSize().getWidth(),h=info.getSize().getHeight();float scale=Math.min(1f,2048f/Math.max(w,h));decoder.setTargetSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);});
+ status.setText("Скриншот загружен. Проверьте рамки. Это калибровка, не распознавание карт.");preview.invalidate();
+ }catch(Exception e){status.setText("Не удалось открыть изображение: "+e.getMessage());}
+ }
+ private class ZoneView extends View {
+ private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+ ZoneView(){super(MainActivity.this);}
+ @Override protected void onDraw(Canvas c){
+ super.onDraw(c);if(screenshot==null)return;
+ float s=Math.min((float)getWidth()/screenshot.getWidth(),(float)getHeight()/screenshot.getHeight());
+ float w=screenshot.getWidth()*s,h=screenshot.getHeight()*s,x=(getWidth()-w)/2,y=(getHeight()-h)/2;
+ paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);c.drawBitmap(screenshot,null,new RectF(x,y,x+w,y+h),paint);
+ int p=phase.getSelectedItemPosition();
+ float[][] zones=p==0?ScreenZones.HERO:p==1?ScreenZones.SHOP:ScreenZones.COMBAT;
+ String[] names=p==0?ScreenZones.HERO_NAMES:p==1?ScreenZones.SHOP_NAMES:ScreenZones.COMBAT_NAMES;
+ for(int i=0;i<zones.length;i++){float[] z=zones[i];float l=x+z[0]*w,t=y+z[1]*h,r=x+z[2]*w,b=y+z[3]*h;
+ paint.setColor(Color.GREEN);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2);c.drawRect(l,t,r,b,paint);
+ paint.setStyle(Paint.Style.FILL);paint.setTextSize(18);paint.setColor(Color.BLACK);c.drawRect(l,t,Math.min(x+w,l+paint.measureText(names[i])+6),t+22,paint);paint.setColor(Color.WHITE);c.drawText(names[i],l+3,t+17,paint);
+ }
  }
  }
 }
