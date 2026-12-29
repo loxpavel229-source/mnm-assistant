@@ -17,5 +17,70 @@
     ],
     "explanation": "Избыточный призыв усиливает стол через Catacomb Crasher; дополнительные срабатывания предсмертных хрипов помогают создавать призывы.",
     "status": "pending_catalog_validation"
+  },
+  {
+    "name": "Звери — Goldrinn",
+    "patch": "37.2.2",
+    "source": "https://battlebytes.net/comps/beast/",
+    "observedEnglishNames": [
+      "Sewer Lord",
+      "Banana Slamma",
+      "Goldrinn, the Great Wolf",
+      "Monstrous Macaw",
+      "Titus Rivendare"
+    ],
+    "statistics": {
+      "games": 76,
+      "top4": 71,
+      "first": 18
+    },
+    "status": "pending_catalog_validation"
+  },
+  {
+    "name": "Звери — Great Direwolf",
+    "patch": "37.2.2",
+    "source": "https://battlebytes.net/comps/beast/",
+    "observedEnglishNames": [
+      "Sewer Lord",
+      "Great Direwolf",
+      "Banana Slamma"
+    ],
+    "statistics": {
+      "games": 63,
+      "top4": 56,
+      "first": 13
+    },
+    "status": "pending_catalog_validation"
+  },
+  {
+    "name": "Драконы — Felfire Conjurer",
+    "patch": "37.2.2",
+    "source": "https://battlebytes.net/comps/dragon/",
+    "observedEnglishNames": [
+      "Drakkari Enchanter",
+      "Scaled Sovereign",
+      "Felfire Conjurer"
+    ],
+    "statistics": {
+      "games": 52,
+      "top4": 64,
+      "first": 28
+    },
+    "status": "pending_catalog_validation"
+  },
+  {
+    "name": "Драконы — Fire-forged Evoker",
+    "patch": "37.2.2",
+    "source": "https://battlebytes.net/comps/dragon/",
+    "observedEnglishNames": [
+      "Fire-forged Evoker",
+      "Persistent Poet"
+    ],
+    "statistics": {
+      "games": 23,
+      "top4": 68,
+      "first": 21
+    },
+    "status": "pending_catalog_validation"
   }
 ]
