@@ -7,6 +7,9 @@ import android.view.View;
 import android.widget.*;
 public class MainActivity extends Activity {
  private Bitmap screenshot;
+ private CardCatalog catalog;
+ private TextView catalogStatus;
+ private EditText query;
  private ZoneView preview;
  private TextView status;
  private Spinner phase;
@@ -25,6 +28,14 @@ public class MainActivity extends Activity {
  public void onNothingSelected(AdapterView<?> p){}
  });
  pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,42);});
+ catalogStatus=new TextView(this);catalogStatus.setTextColor(Color.LTGRAY);catalogStatus.setText("Каталог не загружен");root.addView(catalogStatus);
+ Button refresh=new Button(this);refresh.setText("Обновить базу карт");root.addView(refresh);
+ query=new EditText(this);query.setHint("Название существа");query.setSingleLine(true);root.addView(query);
+ Button search=new Button(this);search.setText("Найти карту");root.addView(search);
+ TextView resultText=new TextView(this);resultText.setTextColor(Color.WHITE);root.addView(resultText);
+ refresh.setOnClickListener(v->{refresh.setEnabled(false);catalogStatus.setText("Загрузка каталога…");new Thread(()->{try{CardCatalog loaded=new CatalogStore(this).refresh();runOnUiThread(()->{catalog=loaded;catalogStatus.setText("Записей: "+loaded.size()+" (включая архивные)");refresh.setEnabled(true);});}catch(Exception e){runOnUiThread(()->{catalogStatus.setText("Ошибка загрузки: "+e.getMessage());refresh.setEnabled(true);});}}).start();});
+ search.setOnClickListener(v->{if(catalog==null){resultText.setText("Сначала загрузите каталог");return;}StringBuilder b=new StringBuilder();for(CardCatalog.Card card:catalog.find(query.getText().toString())){b.append(card.name).append(" • уровень ").append(card.tier).append("\n").append(android.text.Html.fromHtml(card.text,0)).append("\n").append(card.id).append("\n\n");}resultText.setText(b.length()==0?"Точное совпадение не найдено":b.toString());});
+ new Thread(()->{try{CardCatalog loaded=new CatalogStore(this).load();runOnUiThread(()->{if(catalog==null){catalog=loaded;catalogStatus.setText("Локальный каталог: "+loaded.size());}});}catch(Exception ignored){}}).start();
  scroll.addView(root);setContentView(scroll);
  }
  @Override protected void onActivityResult(int request,int result,Intent data){
