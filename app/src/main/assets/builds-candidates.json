@@ -8,7 +8,11 @@
       "Titus Rivendare"
     ],
     "verifiedIds": {
-      "Catacomb Crasher": "BG30_129"
+      "Catacomb Crasher": "BG30_129",
+      "Titus Rivendare": "BG25_354",
+      "Monstrous Macaw": "BGS_078",
+      "Scaretaker": "BG37_871",
+      "Wintergrasp Ghoul": "BG34_694"
     },
     "supportEnglishNames": [
       "Monstrous Macaw",
@@ -16,7 +20,8 @@
       "Wintergrasp Ghoul"
     ],
     "explanation": "Избыточный призыв усиливает стол через Catacomb Crasher; дополнительные срабатывания предсмертных хрипов помогают создавать призывы.",
-    "status": "pending_catalog_validation"
+    "status": "identity_verified",
+    "validationRun": 52569313902
   },
   {
     "name": "Звери — Goldrinn",
@@ -34,7 +39,15 @@
       "top4": 71,
       "first": 18
     },
-    "status": "pending_catalog_validation"
+    "status": "identity_verified",
+    "verifiedIds": {
+      "Sewer Lord": "BG35_604",
+      "Banana Slamma": "BG26_802",
+      "Goldrinn, the Great Wolf": "BGS_018",
+      "Monstrous Macaw": "BGS_078",
+      "Titus Rivendare": "BG25_354"
+    },
+    "validationRun": 52569313902
   },
   {
     "name": "Звери — Great Direwolf",
@@ -50,7 +63,13 @@
       "top4": 56,
       "first": 13
     },
-    "status": "pending_catalog_validation"
+    "status": "identity_verified",
+    "verifiedIds": {
+      "Sewer Lord": "BG35_604",
+      "Great Direwolf": "BG37_327",
+      "Banana Slamma": "BG26_802"
+    },
+    "validationRun": 52569313902
   },
   {
     "name": "Драконы — Felfire Conjurer",
@@ -66,7 +85,13 @@
       "top4": 64,
       "first": 28
     },
-    "status": "pending_catalog_validation"
+    "status": "identity_verified",
+    "verifiedIds": {
+      "Drakkari Enchanter": "BG26_ICC_901",
+      "Scaled Sovereign": "BG37_011",
+      "Felfire Conjurer": "BG32_821"
+    },
+    "validationRun": 52569313902
   },
   {
     "name": "Драконы — Fire-forged Evoker",
@@ -81,6 +106,11 @@
       "top4": 68,
       "first": 21
     },
-    "status": "pending_catalog_validation"
+    "status": "identity_verified",
+    "verifiedIds": {
+      "Fire-forged Evoker": "BG32_822",
+      "Persistent Poet": "BG29_813"
+    },
+    "validationRun": 52569313902
   }
 ]
