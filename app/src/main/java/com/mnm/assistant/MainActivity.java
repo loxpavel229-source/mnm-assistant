@@ -7,6 +7,9 @@ import android.view.View;
 import android.widget.*;
 public class MainActivity extends Activity {
  private Bitmap screenshot;
+ private Bitmap selectedPortrait;
+ private float startX,startY;
+ private RectF selection;
  private CardCatalog catalog;
  private TextView catalogStatus;
  private EditText query;
@@ -28,6 +31,12 @@ public class MainActivity extends Activity {
  public void onNothingSelected(AdapterView<?> p){}
  });
  pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,42);});
+ TextView hint=new TextView(this);hint.setText("Проведите пальцем по портрету на скриншоте, чтобы выделить его.");hint.setTextColor(Color.LTGRAY);root.addView(hint);
+ EditText sampleId=new EditText(this);sampleId.setHint("ID карты из каталога");sampleId.setSingleLine(true);root.addView(sampleId);
+ Button saveSample=new Button(this);saveSample.setText("Сохранить эталон");root.addView(saveSample);
+ Button recognize=new Button(this);recognize.setText("Распознать выделение");root.addView(recognize);
+ saveSample.setOnClickListener(v->{try{if(selectedPortrait==null)throw new Exception("Выделите портрет");String id=sampleId.getText().toString().trim();if(catalog==null||catalog.get(id)==null)throw new Exception("Введите существующий ID из каталога");new PortraitSamples(this).save(id,selectedPortrait);hint.setText("Эталон сохранён: "+id);}catch(Exception e){hint.setText(e.getMessage());}});
+ recognize.setOnClickListener(v->{if(selectedPortrait==null){hint.setText("Выделите портрет");return;}PortraitMatcher matcher=new PortraitSamples(this).load();PortraitMatcher.Match m=matcher.match(selectedPortrait);CardCatalog.Card card=m==null||catalog==null?null:catalog.get(m.id);hint.setText(m==null?"Не распознано. Эталонов: "+matcher.size():card==null?m.id:card.name);});
  catalogStatus=new TextView(this);catalogStatus.setTextColor(Color.LTGRAY);catalogStatus.setText("Каталог не загружен");root.addView(catalogStatus);
  Button refresh=new Button(this);refresh.setText("Обновить базу карт");root.addView(refresh);
  query=new EditText(this);query.setHint("Название существа");query.setSingleLine(true);root.addView(query);
@@ -43,17 +52,35 @@ public class MainActivity extends Activity {
  if(request!=42||result!=RESULT_OK||data==null||data.getData()==null)return;
  try {
  screenshot=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(decoder,info,source)->{int w=info.getSize().getWidth(),h=info.getSize().getHeight();float scale=Math.min(1f,2048f/Math.max(w,h));decoder.setTargetSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);});
+ selectedPortrait=null;selection=null;
  status.setText("Скриншот загружен. Проверьте рамки. Это калибровка, не распознавание карт.");preview.invalidate();
  }catch(Exception e){status.setText("Не удалось открыть изображение: "+e.getMessage());}
  }
  private class ZoneView extends View {
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
  ZoneView(){super(MainActivity.this);}
+ @Override public boolean onTouchEvent(android.view.MotionEvent e){
+ if(screenshot==null)return false;
+ float s=Math.min((float)getWidth()/screenshot.getWidth(),(float)getHeight()/screenshot.getHeight());
+ float x=(getWidth()-screenshot.getWidth()*s)/2,y=(getHeight()-screenshot.getHeight()*s)/2;
+ float px=Math.max(0,Math.min(screenshot.getWidth(),(e.getX()-x)/s)),py=Math.max(0,Math.min(screenshot.getHeight(),(e.getY()-y)/s));
+ switch(e.getActionMasked()){
+ case android.view.MotionEvent.ACTION_DOWN:startX=px;startY=py;selectedPortrait=null;selection=null;getParent().requestDisallowInterceptTouchEvent(true);invalidate();return true;
+ case android.view.MotionEvent.ACTION_MOVE:
+ case android.view.MotionEvent.ACTION_UP:
+ selection=new RectF(Math.min(startX,px),Math.min(startY,py),Math.max(startX,px),Math.max(startY,py));
+ if(e.getActionMasked()==android.view.MotionEvent.ACTION_UP){getParent().requestDisallowInterceptTouchEvent(false);Rect r=new Rect();selection.roundOut(r);if(r.width()>4&&r.height()>4)selectedPortrait=PortraitSamples.crop(screenshot,r);}
+ invalidate();return true;
+ case android.view.MotionEvent.ACTION_CANCEL:getParent().requestDisallowInterceptTouchEvent(false);selection=null;selectedPortrait=null;invalidate();return true;
+ default:return true;
+ }
+ }
  @Override protected void onDraw(Canvas c){
  super.onDraw(c);if(screenshot==null)return;
  float s=Math.min((float)getWidth()/screenshot.getWidth(),(float)getHeight()/screenshot.getHeight());
  float w=screenshot.getWidth()*s,h=screenshot.getHeight()*s,x=(getWidth()-w)/2,y=(getHeight()-h)/2;
  paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);c.drawBitmap(screenshot,null,new RectF(x,y,x+w,y+h),paint);
+ if(selection!=null){paint.setColor(Color.YELLOW);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3);c.drawRect(x+selection.left*s,y+selection.top*s,x+selection.right*s,y+selection.bottom*s,paint);}
  int p=phase.getSelectedItemPosition();
  float[][] zones=p==0?ScreenZones.HERO:p==1?ScreenZones.SHOP:ScreenZones.COMBAT;
  String[] names=p==0?ScreenZones.HERO_NAMES:p==1?ScreenZones.SHOP_NAMES:ScreenZones.COMBAT_NAMES;
