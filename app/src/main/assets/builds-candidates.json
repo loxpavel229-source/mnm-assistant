@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Нежить — избыточный призыв",
+    "patch": "37.2.2",
+    "source": "https://battlebytes.net/comps/undead/",
+    "requiredEnglishNames": [
+      "Catacomb Crasher",
+      "Titus Rivendare"
+    ],
+    "verifiedIds": {
+      "Catacomb Crasher": "BG30_129"
+    },
+    "supportEnglishNames": [
+      "Monstrous Macaw",
+      "Scaretaker",
+      "Wintergrasp Ghoul"
+    ],
+    "explanation": "Избыточный призыв усиливает стол через Catacomb Crasher; дополнительные срабатывания предсмертных хрипов помогают создавать призывы.",
+    "status": "pending_catalog_validation"
+  }
+]
