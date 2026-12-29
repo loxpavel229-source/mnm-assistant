@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
  Spinner slots=new Spinner(this);slots.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"1","2","3","4","5","6","7"}));slots.setSelection(3);root.addView(slots);
  Button autoSlots=new Button(this);autoSlots.setText("Определить число слотов");root.addView(autoSlots);
  autoSlots.setOnClickListener(v->{if(screenshot==null){hint.setText("Загрузите скриншот");return;}Bitmap image=screenshot;autoSlots.setEnabled(false);new Thread(()->{try{ShopLayoutEstimator.Result r=ShopLayoutEstimator.estimate(image,new PortraitSamples(this).load());runOnUiThread(()->{autoSlots.setEnabled(true);if(image!=screenshot)return;if(r==null){hint.setText("Недостаточно уверенности. Выберите число слотов вручную.");return;}slots.setSelection(r.slots-1);hint.setText("Предполагаемое число слотов: "+r.slots+"; совпадений: "+r.recognized);});}catch(Exception e){runOnUiThread(()->{autoSlots.setEnabled(true);hint.setText("Ошибка анализа: "+e.getMessage());});}}).start();});
+ Button importPack=new Button(this);importPack.setText("Импорт портретов ZIP");root.addView(importPack);
+ importPack.setOnClickListener(v->{if(catalog==null){hint.setText("Сначала загрузите каталог");return;}Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/zip");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,43);});
  Button scanShop=new Button(this);scanShop.setText("Проверить портреты таверны");root.addView(scanShop);
  scanShop.setOnClickListener(v->{if(screenshot==null){hint.setText("Загрузите скриншот таверны");return;}PortraitMatcher matcher=new PortraitSamples(this).load();StringBuilder report=new StringBuilder();int n=0;for(Rect r:ShopSlots.propose(screenshot.getWidth(),screenshot.getHeight(),slots.getSelectedItemPosition()+1)){Bitmap crop=PortraitSamples.crop(screenshot,r);PortraitMatcher.Match m=matcher.match(crop);if(crop!=screenshot)crop.recycle();CardCatalog.Card card=m==null||catalog==null?null:catalog.get(m.id);report.append(++n).append(": ").append(m==null?"Не распознано":card==null?m.id:card.name).append("\n");}hint.setText(report.toString());});
  catalogStatus=new TextView(this);catalogStatus.setTextColor(Color.LTGRAY);catalogStatus.setText("Каталог не загружен");root.addView(catalogStatus);
@@ -54,6 +56,10 @@ public class MainActivity extends Activity {
  }
  @Override protected void onActivityResult(int request,int result,Intent data){
  super.onActivityResult(request,result,data);
+ if(request==43&&result==RESULT_OK&&data!=null&&data.getData()!=null){
+ android.net.Uri uri=data.getData();CardCatalog current=catalog;if(current==null){status.setText("Каталог не загружен");return;}
+ status.setText("Импорт портретов…");new Thread(()->{try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Файл недоступен");int count=PortraitPack.importPack(in,new PortraitSamples(this),current);runOnUiThread(()->status.setText("Импортировано портретов: "+count));}catch(Exception e){runOnUiThread(()->status.setText("Импорт прерван; часть портретов могла сохраниться: "+e.getMessage()));}}).start();return;
+ }
  if(request!=42||result!=RESULT_OK||data==null||data.getData()==null)return;
  try {
  screenshot=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(decoder,info,source)->{int w=info.getSize().getWidth(),h=info.getSize().getHeight();float scale=Math.min(1f,2048f/Math.max(w,h));decoder.setTargetSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);});
