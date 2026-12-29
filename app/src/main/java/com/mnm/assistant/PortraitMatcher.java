@@ -15,14 +15,23 @@ public final class PortraitMatcher {
  for(int i=0;i<pixels.length;i++){int p=pixels[i];f[i*3]=((p>>16)&255)/255f;f[i*3+1]=((p>>8)&255)/255f;f[i*3+2]=(p&255)/255f;}
  if(b!=source)b.recycle();return f;
  }
- public void add(String id,Bitmap portrait){if(id==null||id.isEmpty()||portrait==null)throw new IllegalArgumentException();references.computeIfAbsent(id,k->new ArrayList<>()).add(features(portrait));}
+ public void add(String id,Bitmap portrait){if(id==null||id.isEmpty()||portrait==null)throw new IllegalArgumentException();references.computeIfAbsent(id,k->new ArrayList<>()).addAll(variants(portrait));}
  public int size(){return references.size();}
+ private static List<float[]> variants(Bitmap b){
+ List<float[]> result=new ArrayList<>();result.add(features(b));
+ for(float scale:new float[]{.90f,.78f})for(float dx:new float[]{-.05f,0,.05f})for(float dy:new float[]{-.05f,0,.05f}){
+ int w=Math.max(1,Math.round(b.getWidth()*scale)),h=Math.max(1,Math.round(b.getHeight()*scale));
+ int x=Math.max(0,Math.min(b.getWidth()-w,Math.round((b.getWidth()-w)/2f+dx*b.getWidth())));
+ int y=Math.max(0,Math.min(b.getHeight()-h,Math.round((b.getHeight()-h)/2f+dy*b.getHeight())));
+ Bitmap crop=Bitmap.createBitmap(b,x,y,w,h);try{result.add(features(crop));}finally{if(crop!=b)crop.recycle();}
+ }return result;
+ }
  private static double distance(float[] a,float[] b){double sum=0;for(int i=0;i<a.length;i++){double d=a[i]-b[i];sum+=d*d;}return Math.sqrt(sum/a.length);}
  // Thresholds are provisional and must be calibrated against real screenshots.
  public Match match(Bitmap portrait){
  if(references.size()<2)return null;
- float[] f=features(portrait);String id=null;double best=Double.POSITIVE_INFINITY,second=Double.POSITIVE_INFINITY;
- for(Map.Entry<String,List<float[]>> e:references.entrySet()){double d=Double.POSITIVE_INFINITY;for(float[] sample:e.getValue())d=Math.min(d,distance(f,sample));if(d<best){second=best;best=d;id=e.getKey();}else if(d<second)second=d;}
+ List<float[]> query=variants(portrait);String id=null;double best=Double.POSITIVE_INFINITY,second=Double.POSITIVE_INFINITY;
+ for(Map.Entry<String,List<float[]>> e:references.entrySet()){double d=Double.POSITIVE_INFINITY;for(float[] sample:e.getValue())for(float[] f:query)d=Math.min(d,distance(f,sample));if(d<best){second=best;best=d;id=e.getKey();}else if(d<second)second=d;}
  return best<=0.15&&second-best>=0.025?new Match(id,best,second-best):null;
  }
 }
