@@ -3,7 +3,7 @@ import android.graphics.Bitmap;
 import java.util.*;
 public final class PortraitMatcher {
  private static final int SIDE=24;
- private final Map<String,float[]> references=new HashMap<>();
+ private final Map<String,List<float[]>> references=new HashMap<>();
  public static final class Match {
  public final String id; public final double distance,margin;
  Match(String id,double distance,double margin){this.id=id;this.distance=distance;this.margin=margin;}
@@ -15,14 +15,14 @@ public final class PortraitMatcher {
  for(int i=0;i<pixels.length;i++){int p=pixels[i];f[i*3]=((p>>16)&255)/255f;f[i*3+1]=((p>>8)&255)/255f;f[i*3+2]=(p&255)/255f;}
  if(b!=source)b.recycle();return f;
  }
- public void add(String id,Bitmap portrait){if(id==null||id.isEmpty()||portrait==null)throw new IllegalArgumentException();references.put(id,features(portrait));}
+ public void add(String id,Bitmap portrait){if(id==null||id.isEmpty()||portrait==null)throw new IllegalArgumentException();references.computeIfAbsent(id,k->new ArrayList<>()).add(features(portrait));}
  public int size(){return references.size();}
  private static double distance(float[] a,float[] b){double sum=0;for(int i=0;i<a.length;i++){double d=a[i]-b[i];sum+=d*d;}return Math.sqrt(sum/a.length);}
  // Thresholds are provisional and must be calibrated against real screenshots.
  public Match match(Bitmap portrait){
  if(references.size()<2)return null;
  float[] f=features(portrait);String id=null;double best=Double.POSITIVE_INFINITY,second=Double.POSITIVE_INFINITY;
- for(Map.Entry<String,float[]> e:references.entrySet()){double d=distance(f,e.getValue());if(d<best){second=best;best=d;id=e.getKey();}else if(d<second)second=d;}
+ for(Map.Entry<String,List<float[]>> e:references.entrySet()){double d=Double.POSITIVE_INFINITY;for(float[] sample:e.getValue())d=Math.min(d,distance(f,sample));if(d<best){second=best;best=d;id=e.getKey();}else if(d<second)second=d;}
  return best<=0.15&&second-best>=0.025?new Match(id,best,second-best):null;
  }
 }
