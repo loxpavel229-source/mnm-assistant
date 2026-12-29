@@ -1,0 +1,21 @@
+name: Build candidate validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/resolve_builds.py'
+      - 'app/src/main/assets/builds-candidates.json'
+      - '.github/workflows/build-rules-check.yml'
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve card identities
+        run: |
+          python3 scripts/resolve_builds.py > build-report.json
+          cat build-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-identity-report
+          path: build-report.json
