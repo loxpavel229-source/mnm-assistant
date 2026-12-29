@@ -12,7 +12,7 @@ public final class CardCatalog {
  JSONArray a=new JSONArray(json);
  for(int i=0;i<a.length();i++){
  JSONObject o=a.optJSONObject(i);if(o==null)continue;
- if(!"MINION".equals(o.optString("type"))||o.optInt("techLevel",0)<=0)continue;
+ if(!"MINION".equals(o.optString("type"))||o.optInt("techLevel",0)<=0||!o.optBoolean("isBattlegroundsPoolMinion",false)||o.optBoolean("isBattlegroundsDuosExclusive",false)||o.optInt("battlegroundsNormalDbfId",0)>0)continue;
  Card c=new Card(o);if(c.id.isEmpty()||c.name.isEmpty()||byId.containsKey(c.id))continue;
  byId.put(c.id,c);byName.computeIfAbsent(normalize(c.name),k->new ArrayList<>()).add(c);
  }
