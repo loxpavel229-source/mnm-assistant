@@ -12,9 +12,20 @@ public final class PortraitSamples {
  FileOutputStream out=file.startWrite();
  try{if(!portrait.compress(Bitmap.CompressFormat.PNG,100,out))throw new IOException("Cannot encode portrait");file.finishWrite(out);}catch(IOException e){file.failWrite(out);throw e;}
  }
+ public void saveGameSample(String id,Bitmap portrait)throws IOException{
+ if(id==null||!id.matches("[A-Za-z0-9_]+"))throw new IOException("Invalid card ID");
+ File samples=new File(dir,"game");if(!samples.isDirectory()&&!samples.mkdirs())throw new IOException("Cannot create sample directory");
+ int slot=0;while(slot<5&&new File(samples,id+"-"+slot+".png").exists())slot++;
+ if(slot==5)throw new IOException("Уже сохранено пять игровых эталонов этой карты");
+ android.util.AtomicFile file=new android.util.AtomicFile(new File(samples,id+"-"+slot+".png"));
+ FileOutputStream out=file.startWrite();
+ try{if(!portrait.compress(Bitmap.CompressFormat.PNG,100,out))throw new IOException("Cannot encode portrait");file.finishWrite(out);}catch(IOException e){file.failWrite(out);throw e;}
+ }
  public PortraitMatcher load(){
  PortraitMatcher matcher=new PortraitMatcher();File[] files=dir.listFiles();if(files==null)return matcher;
  for(File f:files){String n=f.getName();if(!n.endsWith(".png"))continue;Bitmap b=BitmapFactory.decodeFile(f.getPath());if(b==null)continue;try{matcher.add(n.substring(0,n.length()-4),b);}finally{b.recycle();}}
+ File[] game=new File(dir,"game").listFiles();
+ if(game!=null)for(File f:game){String n=f.getName();if(!n.matches("[A-Za-z0-9_]+-[0-4]\\.png"))continue;Bitmap b=BitmapFactory.decodeFile(f.getPath());if(b==null)continue;try{matcher.add(n.substring(0,n.lastIndexOf('-')),b);}finally{b.recycle();}}
  return matcher;
  }
  public static Bitmap crop(Bitmap source,Rect bounds){
