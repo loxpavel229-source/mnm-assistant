@@ -29,9 +29,12 @@ public final class PortraitMatcher {
  private static double distance(float[] a,float[] b){double sum=0;for(int i=0;i<a.length;i++){double d=a[i]-b[i];sum+=d*d;}return Math.sqrt(sum/a.length);}
  // Thresholds are provisional and must be calibrated against real screenshots.
  public Match match(Bitmap portrait){
+ Match m=nearest(portrait);return m!=null&&m.distance<=.15&&m.margin>=.025?m:null;
+ }
+ public Match nearest(Bitmap portrait){
  if(references.size()<2)return null;
  List<float[]> query=variants(portrait);String id=null;double best=Double.POSITIVE_INFINITY,second=Double.POSITIVE_INFINITY;
  for(Map.Entry<String,List<float[]>> e:references.entrySet()){double d=Double.POSITIVE_INFINITY;for(float[] sample:e.getValue())for(float[] f:query)d=Math.min(d,distance(f,sample));if(d<best){second=best;best=d;id=e.getKey();}else if(d<second)second=d;}
- return best<=0.15&&second-best>=0.025?new Match(id,best,second-best):null;
+ return id==null?null:new Match(id,best,second-best);
  }
 }
