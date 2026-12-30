@@ -26,7 +26,12 @@ public final class PortraitMatcher {
  Bitmap crop=Bitmap.createBitmap(b,x,y,w,h);try{result.add(features(crop));}finally{if(crop!=b)crop.recycle();}
  }return result;
  }
- private static double distance(float[] a,float[] b){double sum=0;for(int i=0;i<a.length;i++){double d=a[i]-b[i];sum+=d*d;}return Math.sqrt(sum/a.length);}
+ private static double distance(float[] a,float[] b){double sum=0,weights=0;
+ for(int y=0;y<SIDE;y++)for(int x=0;x<SIDE;x++){
+ double nx=(x+.5-SIDE/2.0)/(SIDE/2.0),ny=(y+.5-SIDE*.43)/(SIDE*.43);
+ double w=Math.max(0,1-nx*nx-ny*ny);
+ for(int k=0;k<3;k++){int i=(y*SIDE+x)*3+k;double d=a[i]-b[i];sum+=w*d*d;weights+=w;}
+ }return Math.sqrt(sum/weights);}
  // Thresholds are provisional and must be calibrated against real screenshots.
  public Match match(Bitmap portrait){
  Match m=nearest(portrait);return m!=null&&m.distance<=.15&&m.margin>=.025?m:null;
